@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Attendance System</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      background: linear-gradient(135deg,#0f172a,#1e293b,#334155);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:30px;
+    }
+
+    .container{
+      width:100%;
+      max-width:1100px;
+      background:white;
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 10px 35px rgba(0,0,0,0.3);
+      animation:fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .header{
+      background:linear-gradient(135deg,#2563eb,#1d4ed8);
+      color:white;
+      padding:30px;
+      text-align:center;
+    }
+
+    .header h1{
+      font-size:38px;
+      margin-bottom:10px;
+    }
+
+    .header p{
+      color:#dbeafe;
+      font-size:16px;
+    }
+
+    .form-section{
+      padding:30px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+      background:#f8fafc;
+    }
+
+    .form-group{
+      display:flex;
+      flex-direction:column;
+    }
+
+    .form-group label{
+      margin-bottom:8px;
+      font-weight:600;
+      color:#1e293b;
+    }
+
+    .form-group input,
+    .form-group select{
+      padding:14px;
+      border:2px solid #cbd5e1;
+      border-radius:10px;
+      font-size:15px;
+      outline:none;
+      transition:0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus{
+      border-color:#2563eb;
+      box-shadow:0 0 10px rgba(37,99,235,0.2);
+    }
+
+    .btn{
+      background:#2563eb;
+      color:white;
+      border:none;
+      padding:15px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:16px;
+      font-weight:bold;
+      transition:0.3s;
+      margin-top:28px;
+    }
+
+    .btn:hover{
+      background:#1d4ed8;
+      transform:translateY(-2px);
+    }
+
+    .table-section{
+      padding:30px;
+      overflow-x:auto;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:15px;
+    }
+
+    thead{
+      background:#2563eb;
+      color:white;
+    }
+
+    th,td{
+      padding:16px;
+      text-align:center;
+    }
+
+    tbody tr:nth-child(even){
+      background:#f1f5f9;
+    }
+
+    tbody tr:hover{
+      background:#dbeafe;
+      transition:0.3s;
+    }
+
+    .present{
+      color:green;
+      font-weight:bold;
+    }
+
+    .absent{
+      color:red;
+      font-weight:bold;
+    }
+
+    .delete-btn{
+      background:#ef4444;
+      color:white;
+      border:none;
+      padding:8px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .delete-btn:hover{
+      background:#dc2626;
+    }
+
+    .footer{
+      text-align:center;
+      padding:20px;
+      background:#f8fafc;
+      color:#64748b;
+      font-size:14px;
+    }
+
+    @media(max-width:700px){
+
+      .header h1{
+        font-size:28px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="header">
+      <h1>Attendance Management System</h1>
+      <p>Professional & Smart Student Attendance Tracker</p>
+    </div>
+
+    <div class="form-section">
+
+      <div class="form-group">
+        <label>Student Name</label>
+        <input type="text" id="name" placeholder="Enter student name">
+      </div>
+
+      <div class="form-group">
+        <label>Roll Number</label>
+        <input type="text" id="roll" placeholder="Enter roll number">
+      </div>
+
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" id="department" placeholder="Enter department">
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+
+        <select id="status">
+          <option value="Present">Present</option>
+          <option value="Absent">Absent</option>
+        </select>
+      </div>
+
+      <button class="btn" onclick="addAttendance()">
+        Mark Attendance
+      </button>
+
+    </div>
+
+    <div class="table-section">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Roll</th>
+            <th>Department</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="attendanceTable">
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div class="footer">
+      © 2026 Smart Attendance System | Designed Professionally
+    </div>
+
+  </div>
+
+  <script>
+
+    let count = 0;
+
+    function addAttendance(){
+
+      let name = document.getElementById("name").value;
+      let roll = document.getElementById("roll").value;
+      let department = document.getElementById("department").value;
+      let status = document.getElementById("status").value;
+
+      if(name === "" || roll === "" || department === ""){
+
+        alert("Please fill all fields!");
+        return;
+      }
+
+      count++;
+
+      let table = document.getElementById("attendanceTable");
+
+      let row = table.insertRow();
+
+      let statusClass = status === "Present" ? "present" : "absent";
+
+      row.innerHTML = `
+        <td>${count}</td>
+        <td>${name}</td>
+        <td>${roll}</td>
+        <td>${department}</td>
+        <td>${new Date().toLocaleDateString()}</td>
+        <td class="${statusClass}">${status}</td>
+        <td>
+          <button class="delete-btn" onclick="deleteRow(this)">
+            Delete
+          </button>
+        </td>
+      `;
+
+      document.getElementById("name").value = "";
+      document.getElementById("roll").value = "";
+      document.getElementById("department").value = "";
+      document.getElementById("status").value = "Present";
+    }
+
+    function deleteRow(button){
+
+      let row = button.parentElement.parentElement;
+      row.remove();
+    }
+
+  </script>
+
+</body>
+</html>
